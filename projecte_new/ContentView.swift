@@ -80,11 +80,14 @@ struct ContentView: View {
     var body: some View {
         VStack(spacing: 20) {
             VStack {
-                Text("Color Match 3×3")
+                Text("Color Match — Basic")
                     .font(.largeTitle)
                     .bold()
                 Text("Score: \(score)")
                     .font(.title2)
+                    .foregroundColor(.secondary)
+                Text("Match the colors before time runs out!")
+                    .font(.subheadline)
                     .foregroundColor(.secondary)
             }
             .padding(.top)
@@ -92,28 +95,35 @@ struct ContentView: View {
             // Grid Layout
             let columns = Array(repeating: GridItem(.fixed(90), spacing: 10), count: gridSize)
             
-            LazyVGrid(columns: columns, spacing: 10) {
-                ForEach(0..<tiles.count, id: \.self) { index in
-                    Button {
-                        select(index: index)
-                    } label: {
-                        ZStack {
-                            RoundedRectangle(cornerRadius: 12)
-                                .fill(tiles[index].isRevealed || tiles[index].isMatched ? tiles[index].color : Color.gray.opacity(0.3))
-                                .frame(width: 90, height: 90)
-                                .shadow(radius: 2)
-                            
-                            if !tiles[index].isRevealed && !tiles[index].isMatched {
-                                Text("?")
-                                    .font(.system(size: 30, weight: .bold))
-                                    .foregroundColor(.white.opacity(0.6))
+            ZStack {
+                RoundedRectangle(cornerRadius: 20)
+                    .fill(Color(.secondarySystemBackground))
+                    .shadow(color: .black.opacity(0.1), radius: 8, x: 0, y: 4)
+                LazyVGrid(columns: columns, spacing: 10) {
+                    ForEach(0..<tiles.count, id: \.self) { index in
+                        Button {
+                            select(index: index)
+                        } label: {
+                            ZStack {
+                                RoundedRectangle(cornerRadius: 12)
+                                    .fill(tiles[index].isRevealed || tiles[index].isMatched ? tiles[index].color : Color.gray.opacity(0.3))
+                                    .frame(width: 90, height: 90)
+                                    .shadow(radius: 2)
+                                    .animation(.spring(response: 0.3, dampingFraction: 0.7), value: tiles[index].isRevealed)
+                                if !tiles[index].isRevealed && !tiles[index].isMatched {
+                                    Text("?")
+                                        .font(.system(size: 30, weight: .bold))
+                                        .foregroundColor(.white.opacity(0.6))
+                                }
                             }
                         }
+                        .buttonStyle(PlainButtonStyle())
+                        .disabled(isProcessing)
                     }
-                    .buttonStyle(PlainButtonStyle())
                 }
+                .padding(16)
             }
-            .padding()
+            .padding(.horizontal)
             
             Spacer()
             
